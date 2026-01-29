@@ -1,14 +1,35 @@
 import Header from "./Header";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import {checkValidData} from "../Utils/validate";
 
 const Login = () => {
 
   const[isSignIn, setIsSignIn] = useState(true);
+  const email  = useRef(null);
+  const password = useRef(null);
+  const [errorMessage, setErrorMessage] = useState("");
 
   const ontoggle = () => {
     setIsSignIn(!isSignIn);
     console.log("Toggle to Sign Up form");
   }
+
+  const handleButtonClick = (e) => {
+    e.preventDefault(); 
+    if (isSignIn) {
+      console.log("Sign In button clicked");
+      const validationResult = checkValidData({email: email.current.value, password: password.current.value});
+      if (!validationResult.valid) {
+        setErrorMessage(validationResult.message);
+        return;
+      }
+    } else {
+      console.log("Sign Up button clicked");
+    } 
+  };
+
+ 
+
 
   return (
     <div>
@@ -20,7 +41,8 @@ const Login = () => {
           alt="Netflix Background" 
         />
     </div>
-    <form className="absolute w-3/12 p-12 bg-black my-36 mx-auto right-0 left-0  bg-opacity-75 flex flex-col gap-4">
+    <form className="absolute w-3/12 p-12 bg-black my-36 mx-auto right-0 left-0  bg-opacity-75 flex flex-col gap-4"
+    onSubmit={(e)=> e.preventDefault()}>
         <h1 className="text-white text-3xl font-bold">
            {isSignIn ? "Sign In" : "Sign Up"}
         </h1>
@@ -33,15 +55,15 @@ const Login = () => {
 
         <input 
           type="email" 
-          placeholder="Email Address" 
+          placeholder="Email Address"  ref={email}
           className=" p-2 my-2  bg-gray-700 w-full"></input>
         
-       <input type="password" placeholder="Password" className="p-2 my-2 bg-gray-700 w-full" />
-       <button className=" p-2 my-4 bg-red-600 rounded-md font-bold hover:bg-red-700">
+       <input type="password" placeholder="Password" className="p-2 my-2 bg-gray-700 w-full" ref={password} />
+       <p className="text-red-500">{errorMessage}</p>
+       <button className=" p-2 my-4 bg-red-600 rounded-md font-bold hover:bg-red-700" onClick={handleButtonClick}>
             {isSignIn ? "Sign In" : "Sign Up"}
        </button>
-       <p className="text-white font-bold cursor-pointer" onClick={ontoggle} >
-         
+       <p className="text-white font-bold cursor-pointer" onClick={ontoggle} >         
           {isSignIn ? "New to Netflix? Sign up here." : "Already a member? Sign in here."}  
        </p>
     </form>
